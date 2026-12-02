@@ -1,6 +1,6 @@
 {
   "name": "tse-data-classes",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Classes to normalize and work with ThoughtSpot data payloads.",
   "license": "SEE LICENSE IN LICENSE.md",
   "author": "ThoughtSpot, Inc.",

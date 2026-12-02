@@ -1,5 +1,5 @@
 /*!
- * tse-data-classes 2.0.1 - ES module build
+ * tse-data-classes 2.2.0 - ES module build
  * Classes to normalize and work with ThoughtSpot data payloads.
  * Copyright ThoughtSpot, Inc.  See LICENSE.md for license terms.
  * https://github.com/thoughtspot/tse-data-classes
