@@ -129,10 +129,13 @@ export interface VizPointClickDataType {
  * One block of tabular results.  Row width is not fixed: an answer has as many values per row as it
  * has columns, and the value types follow the column data types.
  */
+/** A FULL-format row: values keyed by column name. */
+export type DataRow = Record<string, PayloadCellValue>;
 export interface DataContents {
     available_data_row_count?: number;
     column_names: string[];
-    data_rows: PayloadCellValue[][];
+    /** Arrays of values (COMPACT format) or objects keyed by column name (FULL format). */
+    data_rows: PayloadCellValue[][] | DataRow[];
     record_offset?: number;
     record_size?: number;
     returned_data_row_count?: number;

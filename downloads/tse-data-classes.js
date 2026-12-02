@@ -704,6 +704,21 @@ class LiveboardActionData extends VizCollectionData {
     }
 }
 /**
+ * Converts the rows of a data API block to arrays of values.  COMPACT responses already send each row as
+ * an array; FULL responses send each row as an object keyed by column name, so those are read in
+ * `column_names` order.
+ */
+const normalizeDataRows = (block) => {
+    const rows = block?.data_rows;
+    if (!Array.isArray(rows)) {
+        return [];
+    }
+    const names = block?.column_names ?? [];
+    return rows.map((row) => Array.isArray(row)
+        ? row
+        : names.map((name) => row?.[name]));
+};
+/**
  * Represents the liveboard data class.  This is returned when calling the liveboard data API.
  * Note that this class isn't a tabular data class, but rather a collection of VizData objects which are.
  * This class only works with V2 liveboards.
@@ -725,7 +740,7 @@ class LiveboardData extends VizCollectionData {
             // Results have an array of visualizations.
             const vizData = new VizData(viz.visualization_id, viz.visualization_name, viz);
             vizData.columnNames = viz.column_names ?? [];
-            vizData.populateDataByRow(viz.data_rows ?? []);
+            vizData.populateDataByRow(normalizeDataRows(viz));
             liveboardData._vizData[viz.visualization_id] = vizData;
         }
         return liveboardData;
@@ -748,7 +763,7 @@ const populateFromContents = (target, contents, recordError) => {
     }
     const block = contents[0];
     target.columnNames = block?.column_names ?? [];
-    target.populateDataByRow(block?.data_rows ?? []);
+    target.populateDataByRow(normalizeDataRows(block));
 };
 /**
  * Creates a new search data object with the results of the Search Data and Fetch Answer Data v2.0 API

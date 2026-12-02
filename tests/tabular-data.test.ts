@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SearchData, TabularData } from "../src/tse-data-classes";
+import { LiveboardData, SearchData, TabularData } from "../src/tse-data-classes";
 import { searchDataPayload } from "./fixtures";
 
 /** Concrete handle on the base class for testing the normalization primitives directly. */
@@ -305,5 +305,46 @@ describe("getDataAsObjects", () => {
     const data = new TestData({});
     data.columnNames = ["A"];
     expect(data.getDataAsObjects()).toEqual([]);
+  });
+});
+
+describe("FULL format rows (objects keyed by column name)", () => {
+  const fullBlock = {
+    available_data_row_count: 3,
+    column_names: ["item type", "Total sales"],
+    data_rows: [
+      { "item type": "Shirts", "Total sales": 68024880.6 },
+      { "item type": "Vests", "Total sales": 68930104.014 },
+      { "item type": "Headwear", "Total sales": 29841331.824 },
+    ],
+    record_offset: 0,
+    record_size: 3,
+    returned_data_row_count: 3,
+    sampling_ratio: 1,
+  };
+
+  it("reads SearchData the same as the COMPACT format", () => {
+    const full = SearchData.createFromJSON({ contents: [fullBlock] });
+    const compact = SearchData.createFromJSON({
+      contents: [
+        {
+          ...fullBlock,
+          data_rows: fullBlock.data_rows.map((r) => Object.values(r)),
+        },
+      ],
+    });
+
+    expect(full.columnNames).toEqual(["item type", "Total sales"]);
+    expect(full.getDataAsTable()).toEqual(compact.getDataAsTable());
+    expect(full.getDataAsTable()[0]).toEqual(["Shirts", 68024880.6]);
+  });
+
+  it("reads LiveboardData", () => {
+    const data = LiveboardData.createFromJSON({
+      contents: [
+        { ...fullBlock, visualization_id: "v1", visualization_name: "Sales" },
+      ],
+    });
+    expect(data.getViz("v1")?.getDataAsTable()[0]).toEqual(["Shirts", 68024880.6]);
   });
 });
